@@ -1,26 +1,21 @@
+import os
+from pathlib import Path
+
 from pydantic_settings import BaseSettings
 
 
-class TG(BaseSettings):
-    token: str
+class Settings(BaseSettings):
+    """Конфигурация бота"""
+
+    BOT_TOKEN: str
+    FASTAPI_BASE_URL: str
 
     class Config:
-        env_prefix = "TG_"
+        env_file = str(Path(__file__).parent.parent.parent / '.env')
+        env_file_encoding = 'utf-8'
 
 
-class FakeLLM(BaseSettings):
-    base_url: str
+settings = Settings()
 
-    class Config:
-        env_prefix = "LLM_"
-
-
-class Config(BaseSettings):
-    tg: TG = TG()
-    fake_llm: FakeLLM = FakeLLM()
-
-    class Config:
-        env_prefix = "APP_"
-
-
-config = Config()
+BOT_TOKEN = settings.BOT_TOKEN
+FASTAPI_BASE_URL = settings.FASTAPI_BASE_URL

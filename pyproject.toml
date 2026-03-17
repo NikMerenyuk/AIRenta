@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "AIRenta"
-version = "0.1.0"
+version = "0.2.0"
 description = "A telegram bot that automatically selects apartments according to your criteria and sends direct links to ads."
 #readme = ""
 requires-python = ">=3.11"

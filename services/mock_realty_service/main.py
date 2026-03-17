@@ -1,66 +1,39 @@
+"""Точка входа для сервиса недвижимости"""
+
 import asyncio
-from contextlib import asynccontextmanager
-from random import randint
-from typing import List
+import logging
+import os
 
-from fastapi import FastAPI
+import uvicorn
+from dotenv import load_dotenv
 
-from services.mock_realty_service.models import *
+from services.mock_realty_service.app import create_app
 
+load_dotenv()
 
-# @asynccontextmanager
-# async def lifespan(app: FastAPI):
-#     # Load the ML model
-#     print("Создание сервиса")
-#     yield
-#     # Clean up the ML models and release the resources
-#     print("Закрытие")
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+)
+logger = logging.getLogger(__name__)
 
-# app = FastAPI(lifespan=lifespan)
-app = FastAPI()
+app = create_app()
 
 
-# TODO: Разнести эндпоинты и старт по разным директориям
+async def main():
+    """Основная точка входа в приложение"""
+    host = os.getenv('HOST', '0.0.0.0')
+    port = int(os.getenv('PORT', '8000'))
 
-# TODO: router - почитать за них
+    logger.info(f'🚀 Запуск Mock Realty Service на {host}:{port}')
 
-# TODO router: api/v1
-#
-# router /apartments
-#         router /{id}
-#         router /{}
-# Middleware
-# event startup (lifecycle)
+    config = uvicorn.Config(
+        app, host=host, port=port, log_level='info', reload=os.getenv('DEBUG', 'False').lower() == 'true'
+    )
 
-# TODO: сделать разные статус коды
-@app.get("/apartments/", response_model=List[Apartment])
-async def get_apartments(
-        city: str = None,
-        min_rooms: int = 1,
-        max_rooms: int = 5,
-        limit: int = 10,
-):
-    await asyncio.sleep(randint(2, 7))
-    # TODO логику прячем внутрь слой логики. Читать за луковую архитектуру
-    apartments = []
-    for _ in range(limit):
-        # TODO Тут сделали фабрику
-        apt = generate_random(Apartment)
+    server = uvicorn.Server(config)
+    await server.serve()
 
 
-        if city and apt.city.lower() != city.lower():
-            continue
-        if not (min_rooms <= apt.rooms <= max_rooms):
-            continue
-        apartments.append(apt)
-
-    return apartments[:limit]
-
-
-def deco(func):
-    def wrapper(*args, **kwargs):
-        pre_func()
-        res = func(*args, **kwargs)
-        post_func()
-        return res
-    return wrapper
+if __name__ == '__main__':
+    asyncio.run(main())
